@@ -1,0 +1,864 @@
+---
+
+---
+
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" href="/favicon.ico" />
+		<meta name="viewport" content="width=device-width" />
+		<meta name="generator" content={Astro.generator} />
+		<title>Mic Tester</title>
+		<style>
+			*,
+			*::before,
+			*::after {
+				box-sizing: border-box;
+				margin: 0;
+				padding: 0;
+			}
+
+			:root {
+				--bg: #0f1117;
+				--surface: #1a1d27;
+				--surface-hover: #22262f;
+				--border: #2a2e3a;
+				--text: #e4e6eb;
+				--text-muted: #8b8fa3;
+				--accent: #6c5ce7;
+				--accent-light: #a29bfe;
+				--green: #00cec9;
+				--green-glow: rgba(0, 206, 201, 0.25);
+				--red: #ff6b6b;
+				--red-glow: rgba(255, 107, 107, 0.25);
+				--yellow: #feca57;
+				--radius: 12px;
+			}
+
+			body {
+				font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+				background: var(--bg);
+				color: var(--text);
+				min-height: 100vh;
+				display: flex;
+				flex-direction: column;
+				align-items: center;
+				padding: 2rem 1rem;
+			}
+
+			header {
+				text-align: center;
+				margin-bottom: 2.5rem;
+			}
+
+			header h1 {
+				font-size: 2rem;
+				font-weight: 700;
+				letter-spacing: -0.02em;
+				margin-bottom: 0.5rem;
+			}
+
+			header p {
+				color: var(--text-muted);
+				font-size: 0.95rem;
+			}
+
+			.container {
+				width: 100%;
+				max-width: 640px;
+				display: flex;
+				flex-direction: column;
+				gap: 1.25rem;
+			}
+
+			.card {
+				background: var(--surface);
+				border: 1px solid var(--border);
+				border-radius: var(--radius);
+				padding: 1.5rem;
+			}
+
+			/* Status badge */
+			.status-bar {
+				display: flex;
+				align-items: center;
+				justify-content: space-between;
+				flex-wrap: wrap;
+				gap: 0.75rem;
+			}
+
+			.status-badge {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				font-size: 0.85rem;
+				font-weight: 500;
+				padding: 0.35rem 0.85rem;
+				border-radius: 999px;
+				background: rgba(139, 143, 163, 0.1);
+				color: var(--text-muted);
+				border: 1px solid var(--border);
+				transition: all 0.3s ease;
+			}
+
+			.status-badge .dot {
+				width: 8px;
+				height: 8px;
+				border-radius: 50%;
+				background: var(--text-muted);
+				transition: all 0.3s ease;
+			}
+
+			.status-badge.active {
+				background: var(--green-glow);
+				color: var(--green);
+				border-color: rgba(0, 206, 201, 0.3);
+			}
+
+			.status-badge.active .dot {
+				background: var(--green);
+				box-shadow: 0 0 8px var(--green);
+				animation: pulse-dot 1.5s ease-in-out infinite;
+			}
+
+			@keyframes pulse-dot {
+				0%, 100% { opacity: 1; }
+				50% { opacity: 0.4; }
+			}
+
+			.device-select {
+				width: 100%;
+				max-width: 260px;
+			}
+
+			.device-select select {
+				width: 100%;
+				background: var(--bg);
+				color: var(--text);
+				border: 1px solid var(--border);
+				border-radius: 8px;
+				padding: 0.5rem 0.75rem;
+				font-size: 0.85rem;
+				cursor: pointer;
+				outline: none;
+				transition: border-color 0.2s;
+			}
+
+			.device-select select:focus {
+				border-color: var(--accent);
+			}
+
+			/* Visualizer */
+			.visualizer-wrapper {
+				position: relative;
+				overflow: hidden;
+				border-radius: 8px;
+				background: var(--bg);
+			}
+
+			#waveform {
+				width: 100%;
+				height: 160px;
+				display: block;
+			}
+
+			/* Volume meter */
+			.meter-section {
+				display: flex;
+				flex-direction: column;
+				gap: 0.75rem;
+			}
+
+			.meter-label {
+				display: flex;
+				justify-content: space-between;
+				align-items: center;
+			}
+
+			.meter-label span {
+				font-size: 0.8rem;
+				color: var(--text-muted);
+				font-weight: 500;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+			}
+
+			.meter-label .db-value {
+				font-family: 'SF Mono', 'Fira Code', monospace;
+				font-size: 0.85rem;
+				color: var(--text);
+				text-transform: none;
+				letter-spacing: 0;
+			}
+
+			.meter-track {
+				width: 100%;
+				height: 10px;
+				background: var(--bg);
+				border-radius: 999px;
+				overflow: hidden;
+				position: relative;
+			}
+
+			.meter-fill {
+				height: 100%;
+				width: 0%;
+				border-radius: 999px;
+				background: linear-gradient(90deg, var(--green), var(--yellow) 70%, var(--red) 100%);
+				transition: width 0.06s linear;
+			}
+
+			/* Controls */
+			.controls {
+				display: flex;
+				gap: 0.75rem;
+				flex-wrap: wrap;
+			}
+
+			.btn {
+				display: inline-flex;
+				align-items: center;
+				gap: 0.5rem;
+				padding: 0.7rem 1.4rem;
+				border: none;
+				border-radius: 8px;
+				font-size: 0.9rem;
+				font-weight: 600;
+				cursor: pointer;
+				transition: all 0.2s ease;
+				font-family: inherit;
+			}
+
+			.btn svg {
+				width: 18px;
+				height: 18px;
+				flex-shrink: 0;
+			}
+
+			.btn-primary {
+				background: var(--accent);
+				color: #fff;
+			}
+
+			.btn-primary:hover {
+				background: var(--accent-light);
+				transform: translateY(-1px);
+				box-shadow: 0 4px 16px rgba(108, 92, 231, 0.3);
+			}
+
+			.btn-primary:active {
+				transform: translateY(0);
+			}
+
+			.btn-danger {
+				background: var(--red);
+				color: #fff;
+			}
+
+			.btn-danger:hover {
+				box-shadow: 0 4px 16px var(--red-glow);
+				transform: translateY(-1px);
+			}
+
+			.btn-secondary {
+				background: var(--surface-hover);
+				color: var(--text);
+				border: 1px solid var(--border);
+			}
+
+			.btn-secondary:hover {
+				background: var(--border);
+				transform: translateY(-1px);
+			}
+
+			.btn:disabled {
+				opacity: 0.4;
+				cursor: not-allowed;
+				transform: none !important;
+				box-shadow: none !important;
+			}
+
+			/* Recordings list */
+			.recordings-title {
+				font-size: 0.8rem;
+				color: var(--text-muted);
+				font-weight: 500;
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				margin-bottom: 0.75rem;
+			}
+
+			.recordings-list {
+				display: flex;
+				flex-direction: column;
+				gap: 0.5rem;
+			}
+
+			.recording-item {
+				display: flex;
+				align-items: center;
+				gap: 0.75rem;
+				background: var(--bg);
+				border-radius: 8px;
+				padding: 0.75rem 1rem;
+				border: 1px solid var(--border);
+			}
+
+			.recording-item .rec-info {
+				flex: 1;
+				min-width: 0;
+			}
+
+			.recording-item .rec-name {
+				font-size: 0.85rem;
+				font-weight: 500;
+				white-space: nowrap;
+				overflow: hidden;
+				text-overflow: ellipsis;
+			}
+
+			.recording-item .rec-duration {
+				font-size: 0.75rem;
+				color: var(--text-muted);
+			}
+
+			.recording-item audio {
+				flex: 1;
+				height: 36px;
+				min-width: 0;
+			}
+
+			.rec-actions {
+				display: flex;
+				gap: 0.4rem;
+			}
+
+			.empty-state {
+				text-align: center;
+				padding: 1.5rem;
+				color: var(--text-muted);
+				font-size: 0.85rem;
+			}
+
+			/* Latency / details row */
+			.details-row {
+				display: flex;
+				gap: 1.5rem;
+				flex-wrap: wrap;
+			}
+
+			.detail-item {
+				display: flex;
+				flex-direction: column;
+				gap: 0.2rem;
+			}
+
+			.detail-item .detail-label {
+				font-size: 0.7rem;
+				color: var(--text-muted);
+				text-transform: uppercase;
+				letter-spacing: 0.06em;
+				font-weight: 500;
+			}
+
+			.detail-item .detail-value {
+				font-family: 'SF Mono', 'Fira Code', monospace;
+				font-size: 0.85rem;
+				color: var(--text);
+			}
+
+			/* Error banner */
+			.error-banner {
+				background: var(--red-glow);
+				border: 1px solid rgba(255, 107, 107, 0.4);
+				border-radius: var(--radius);
+				padding: 1rem 1.25rem;
+				display: flex;
+				align-items: flex-start;
+				gap: 0.75rem;
+				color: var(--text);
+				font-size: 0.9rem;
+				line-height: 1.5;
+			}
+
+			.error-banner svg {
+				flex-shrink: 0;
+				width: 20px;
+				height: 20px;
+				color: var(--red);
+				margin-top: 2px;
+			}
+
+			.error-banner strong {
+				color: var(--red);
+			}
+
+			.error-banner code {
+				background: rgba(0,0,0,0.3);
+				padding: 0.15em 0.4em;
+				border-radius: 4px;
+				font-size: 0.85em;
+			}
+
+			footer {
+				margin-top: 3rem;
+				color: var(--text-muted);
+				font-size: 0.78rem;
+				text-align: center;
+			}
+
+			@media (max-width: 480px) {
+				header h1 { font-size: 1.5rem; }
+				.status-bar { flex-direction: column; align-items: flex-start; }
+				.device-select { max-width: 100%; }
+				.controls { flex-direction: column; }
+				.btn { justify-content: center; }
+			}
+		</style>
+		<style is:global>
+			.btn-icon {
+				display: inline-flex;
+				align-items: center;
+				justify-content: center;
+				width: 34px;
+				height: 34px;
+				border: none;
+				border-radius: 6px;
+				background: var(--surface-hover);
+				color: var(--text-muted);
+				cursor: pointer;
+				transition: all 0.15s;
+			}
+
+			.btn-icon:hover {
+				background: var(--border);
+				color: var(--text);
+			}
+
+			.btn-icon svg {
+				width: 16px;
+				height: 16px;
+				display: block;
+				stroke: currentColor;
+				fill: none;
+			}
+		</style>
+	</head>
+	<body>
+		<header>
+			<h1>Mic Tester</h1>
+			<p>Test your microphone, visualize audio, and record clips</p>
+		</header>
+
+		<div class="container">
+			<!-- Insecure context warning -->
+			<div id="error-banner" class="error-banner" style="display: none;">
+				<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m-9.303 3.376c-.866 1.5.217 3.374 1.948 3.374h14.71c1.73 0 2.813-1.874 1.948-3.374L13.949 3.378c-.866-1.5-3.032-1.5-3.898 0L2.697 16.126ZM12 15.75h.007v.008H12v-.008Z" /></svg>
+				<div>
+					<strong>Microphone access unavailable.</strong><br>
+					Your browser requires a <strong>secure context</strong> (HTTPS or <code>localhost</code>) to access the microphone. You are currently on <code id="current-origin"></code>.<br>
+					Try opening <code>http://localhost:4321</code> instead.
+				</div>
+			</div>
+
+			<!-- Status & device selection -->
+			<div class="card">
+				<div class="status-bar">
+					<div id="status-badge" class="status-badge">
+						<span class="dot"></span>
+						<span id="status-text">Inactive</span>
+					</div>
+					<div class="device-select">
+						<select id="mic-select" disabled>
+							<option>Select microphone...</option>
+						</select>
+					</div>
+				</div>
+			</div>
+
+			<!-- Waveform visualizer -->
+			<div class="card">
+				<div class="visualizer-wrapper">
+					<canvas id="waveform"></canvas>
+				</div>
+			</div>
+
+			<!-- Volume meter -->
+			<div class="card">
+				<div class="meter-section">
+					<div class="meter-label">
+						<span>Input Level</span>
+						<span id="db-display" class="db-value">-- dB</span>
+					</div>
+					<div class="meter-track">
+						<div id="meter-fill" class="meter-fill"></div>
+					</div>
+				</div>
+				<div class="details-row" style="margin-top: 1rem;">
+					<div class="detail-item">
+						<span class="detail-label">Sample Rate</span>
+						<span id="sample-rate" class="detail-value">--</span>
+					</div>
+					<div class="detail-item">
+						<span class="detail-label">Channels</span>
+						<span id="channels" class="detail-value">--</span>
+					</div>
+					<div class="detail-item">
+						<span class="detail-label">Latency</span>
+						<span id="latency" class="detail-value">--</span>
+					</div>
+				</div>
+			</div>
+
+			<!-- Controls -->
+			<div class="card">
+				<div class="controls">
+					<button id="btn-start" class="btn btn-primary">
+						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></svg>
+						Start Test
+					</button>
+					<button id="btn-stop" class="btn btn-danger" disabled>
+						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 0 1 7.5 5.25h9a2.25 2.25 0 0 1 2.25 2.25v9a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25v-9Z" /></svg>
+						Stop
+					</button>
+					<button id="btn-record" class="btn btn-secondary" disabled>
+						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.8"/></svg>
+						Record
+					</button>
+				</div>
+			</div>
+
+			<!-- Recordings -->
+			<div class="card">
+				<div class="recordings-title">Recordings</div>
+				<div id="recordings-list" class="recordings-list">
+					<div class="empty-state">No recordings yet. Start the mic and hit Record.</div>
+				</div>
+			</div>
+		</div>
+
+		<footer>
+			Built with Astro &middot; All processing happens locally in your browser
+		</footer>
+
+		<script>
+			// --- Secure context check ---
+			const isSecure = window.isSecureContext && !!navigator.mediaDevices;
+			const errorBanner = document.getElementById('error-banner')!;
+			const currentOrigin = document.getElementById('current-origin')!;
+
+			if (!isSecure) {
+				currentOrigin.textContent = window.location.origin;
+				errorBanner.style.display = 'flex';
+				(document.getElementById('btn-start') as HTMLButtonElement).disabled = true;
+			}
+
+			// --- State ---
+			let audioCtx: AudioContext | null = null;
+			let stream: MediaStream | null = null;
+			let analyser: AnalyserNode | null = null;
+			let sourceNode: MediaStreamAudioSourceNode | null = null;
+			let animationId: number | null = null;
+			let mediaRecorder: MediaRecorder | null = null;
+			let recordedChunks: Blob[] = [];
+			let isRecording = false;
+			let recordingStartTime = 0;
+			let recordingCount = 0;
+
+			// --- DOM refs ---
+			const btnStart = document.getElementById('btn-start') as HTMLButtonElement;
+			const btnStop = document.getElementById('btn-stop') as HTMLButtonElement;
+			const btnRecord = document.getElementById('btn-record') as HTMLButtonElement;
+			const statusBadge = document.getElementById('status-badge')!;
+			const statusText = document.getElementById('status-text')!;
+			const micSelect = document.getElementById('mic-select') as HTMLSelectElement;
+			const canvas = document.getElementById('waveform') as HTMLCanvasElement;
+			const ctx = canvas.getContext('2d')!;
+			const meterFill = document.getElementById('meter-fill')!;
+			const dbDisplay = document.getElementById('db-display')!;
+			const sampleRateEl = document.getElementById('sample-rate')!;
+			const channelsEl = document.getElementById('channels')!;
+			const latencyEl = document.getElementById('latency')!;
+			const recordingsList = document.getElementById('recordings-list')!;
+
+			// --- Canvas setup ---
+			function resizeCanvas() {
+				const rect = canvas.parentElement!.getBoundingClientRect();
+				canvas.width = rect.width * devicePixelRatio;
+				canvas.height = rect.height * devicePixelRatio;
+				ctx.scale(devicePixelRatio, devicePixelRatio);
+			}
+			resizeCanvas();
+			window.addEventListener('resize', resizeCanvas);
+
+			// Draw idle waveform
+			function drawIdle() {
+				const w = canvas.width / devicePixelRatio;
+				const h = canvas.height / devicePixelRatio;
+				ctx.clearRect(0, 0, w, h);
+				ctx.beginPath();
+				ctx.moveTo(0, h / 2);
+				ctx.lineTo(w, h / 2);
+				ctx.strokeStyle = '#2a2e3a';
+				ctx.lineWidth = 1.5;
+				ctx.stroke();
+			}
+			drawIdle();
+
+			// --- Enumerate devices ---
+			async function loadDevices() {
+				if (!navigator.mediaDevices) return;
+				try {
+					const devices = await navigator.mediaDevices.enumerateDevices();
+					const mics = devices.filter(d => d.kind === 'audioinput');
+					micSelect.innerHTML = '';
+					if (mics.length === 0) {
+						micSelect.innerHTML = '<option>No microphones found</option>';
+						return;
+					}
+					mics.forEach((mic, i) => {
+						const opt = document.createElement('option');
+						opt.value = mic.deviceId;
+						opt.textContent = mic.label || `Microphone ${i + 1}`;
+						micSelect.appendChild(opt);
+					});
+					micSelect.disabled = false;
+				} catch {
+					micSelect.innerHTML = '<option>Permission required</option>';
+				}
+			}
+			if (isSecure) {
+				loadDevices();
+				navigator.mediaDevices.addEventListener('devicechange', loadDevices);
+			}
+
+			// --- Start mic ---
+			btnStart.addEventListener('click', async () => {
+				if (!navigator.mediaDevices?.getUserMedia) {
+					currentOrigin.textContent = window.location.origin;
+					errorBanner.style.display = 'flex';
+					return;
+				}
+
+				try {
+					const deviceId = micSelect.value;
+					const constraints: MediaStreamConstraints = {
+						audio: deviceId ? { deviceId: { exact: deviceId } } : true,
+					};
+
+					stream = await navigator.mediaDevices.getUserMedia(constraints);
+					audioCtx = new AudioContext();
+					sourceNode = audioCtx.createMediaStreamSource(stream);
+					analyser = audioCtx.createAnalyser();
+					analyser.fftSize = 2048;
+					analyser.smoothingTimeConstant = 0.8;
+					sourceNode.connect(analyser);
+
+					// Reload devices after permission is granted (labels become available)
+					await loadDevices();
+
+					// Update UI
+					statusBadge.classList.add('active');
+					statusText.textContent = 'Listening';
+					btnStart.disabled = true;
+					btnStop.disabled = false;
+					btnRecord.disabled = false;
+					micSelect.disabled = true;
+
+					// Details
+					sampleRateEl.textContent = `${audioCtx.sampleRate} Hz`;
+					const track = stream.getAudioTracks()[0];
+					const settings = track.getSettings();
+					channelsEl.textContent = String(settings.channelCount ?? 1);
+					latencyEl.textContent = settings.latency
+						? `${(settings.latency * 1000).toFixed(1)} ms`
+						: `${((audioCtx.baseLatency ?? 0) * 1000).toFixed(1)} ms`;
+
+					// Start visualizing
+					drawWaveform();
+				} catch (err: any) {
+					alert('Could not access microphone: ' + err.message);
+				}
+			});
+
+			// --- Stop mic ---
+			btnStop.addEventListener('click', () => {
+				stopMic();
+			});
+
+			function stopMic() {
+				if (isRecording) stopRecording();
+
+				if (animationId) cancelAnimationFrame(animationId);
+				animationId = null;
+				if (stream) stream.getTracks().forEach(t => t.stop());
+				if (audioCtx) audioCtx.close();
+				stream = null;
+				audioCtx = null;
+				analyser = null;
+				sourceNode = null;
+
+				statusBadge.classList.remove('active');
+				statusText.textContent = 'Inactive';
+				btnStart.disabled = false;
+				btnStop.disabled = true;
+				btnRecord.disabled = true;
+				btnRecord.textContent = 'Record';
+				micSelect.disabled = false;
+				meterFill.style.width = '0%';
+				dbDisplay.textContent = '-- dB';
+				sampleRateEl.textContent = '--';
+				channelsEl.textContent = '--';
+				latencyEl.textContent = '--';
+
+				drawIdle();
+			}
+
+			// --- Waveform visualization ---
+			function drawWaveform() {
+				if (!analyser) return;
+
+				const bufferLength = analyser.fftSize;
+				const dataArray = new Float32Array(bufferLength);
+				analyser.getFloatTimeDomainData(dataArray);
+
+				const w = canvas.width / devicePixelRatio;
+				const h = canvas.height / devicePixelRatio;
+				ctx.clearRect(0, 0, w, h);
+
+				// Draw waveform
+				ctx.beginPath();
+				const sliceWidth = w / bufferLength;
+				let x = 0;
+				for (let i = 0; i < bufferLength; i++) {
+					const v = dataArray[i];
+					const y = (0.5 + v * 0.5) * h;
+					if (i === 0) ctx.moveTo(x, y);
+					else ctx.lineTo(x, y);
+					x += sliceWidth;
+				}
+				ctx.strokeStyle = '#6c5ce7';
+				ctx.lineWidth = 2;
+				ctx.stroke();
+
+				// Glow effect
+				ctx.strokeStyle = 'rgba(108, 92, 231, 0.3)';
+				ctx.lineWidth = 6;
+				ctx.stroke();
+
+				// Volume meter
+				let sum = 0;
+				for (let i = 0; i < bufferLength; i++) {
+					sum += dataArray[i] * dataArray[i];
+				}
+				const rms = Math.sqrt(sum / bufferLength);
+				const db = 20 * Math.log10(Math.max(rms, 1e-10));
+				const pct = Math.min(100, Math.max(0, ((db + 60) / 60) * 100));
+
+				meterFill.style.width = pct + '%';
+				dbDisplay.textContent = db > -60 ? `${db.toFixed(1)} dB` : '-- dB';
+
+				animationId = requestAnimationFrame(drawWaveform);
+			}
+
+			// --- Recording ---
+			btnRecord.addEventListener('click', () => {
+				if (!isRecording) {
+					startRecording();
+				} else {
+					stopRecording();
+				}
+			});
+
+			function startRecording() {
+				if (!stream) return;
+
+				recordedChunks = [];
+				mediaRecorder = new MediaRecorder(stream);
+				mediaRecorder.ondataavailable = (e) => {
+					if (e.data.size > 0) recordedChunks.push(e.data);
+				};
+				mediaRecorder.onstop = () => {
+					const blob = new Blob(recordedChunks, { type: 'audio/webm' });
+					addRecording(blob);
+				};
+				mediaRecorder.start();
+				isRecording = true;
+				recordingStartTime = Date.now();
+				btnRecord.innerHTML = `
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 0 1 7.5 5.25h9a2.25 2.25 0 0 1 2.25 2.25v9a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25v-9Z" /></svg>
+					Stop Recording`;
+				btnRecord.classList.remove('btn-secondary');
+				btnRecord.classList.add('btn-danger');
+			}
+
+			function stopRecording() {
+				if (mediaRecorder && mediaRecorder.state !== 'inactive') {
+					mediaRecorder.stop();
+				}
+				isRecording = false;
+				btnRecord.innerHTML = `
+					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.8"/></svg>
+					Record`;
+				btnRecord.classList.remove('btn-danger');
+				btnRecord.classList.add('btn-secondary');
+			}
+
+			function addRecording(blob: Blob) {
+				recordingCount++;
+				const url = URL.createObjectURL(blob);
+				const duration = ((Date.now() - recordingStartTime) / 1000).toFixed(1);
+
+				// Clear empty state
+				const emptyState = recordingsList.querySelector('.empty-state');
+				if (emptyState) emptyState.remove();
+
+				const item = document.createElement('div');
+				item.className = 'recording-item';
+				item.innerHTML = `
+					<div class="rec-info">
+						<div class="rec-name">Recording ${recordingCount}</div>
+						<div class="rec-duration">${duration}s</div>
+					</div>
+					<audio controls src="${url}"></audio>
+					<div class="rec-actions">
+						<button class="btn-icon btn-download" title="Download">
+							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5M16.5 12 12 16.5m0 0L7.5 12m4.5 4.5V3" /></svg>
+						</button>
+						<button class="btn-icon btn-delete" title="Delete">
+							<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="m14.74 9-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 0 1-2.244 2.077H8.084a2.25 2.25 0 0 1-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 0 0-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 0 1 3.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 0 0-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 0 0-7.5 0" /></svg>
+						</button>
+					</div>
+				`;
+
+				// Download handler
+				item.querySelector('.btn-download')!.addEventListener('click', () => {
+					const a = document.createElement('a');
+					a.href = url;
+					a.download = `recording-${recordingCount}.webm`;
+					a.click();
+				});
+
+				// Delete handler
+				item.querySelector('.btn-delete')!.addEventListener('click', () => {
+					URL.revokeObjectURL(url);
+					item.remove();
+					if (recordingsList.children.length === 0) {
+						recordingsList.innerHTML = '<div class="empty-state">No recordings yet. Start the mic and hit Record.</div>';
+					}
+				});
+
+				recordingsList.prepend(item);
+			}
+
+			// Change device while running
+			micSelect.addEventListener('change', async () => {
+				if (stream) {
+					stopMic();
+					btnStart.click();
+				}
+			});
+		</script>
+	</body>
+</html>

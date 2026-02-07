@@ -466,6 +466,24 @@
 				</div>
 			</div>
 
+			<!-- Controls -->
+			<div class="card">
+				<div class="controls">
+					<button id="btn-start" class="btn btn-primary">
+						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></svg>
+						Start Test
+					</button>
+					<button id="btn-stop" class="btn btn-danger" disabled>
+						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 0 1 7.5 5.25h9a2.25 2.25 0 0 1 2.25 2.25v9a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25v-9Z" /></svg>
+						Stop
+					</button>
+					<button id="btn-record" class="btn btn-secondary" disabled>
+						<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.8"/></svg>
+						Record
+					</button>
+				</div>
+			</div>
+
 			<!-- Status & device selection -->
 			<div class="card">
 				<div class="status-bar">
@@ -481,10 +499,11 @@
 				</div>
 			</div>
 
-			<!-- Waveform visualizer -->
-			<div class="card">
-				<div class="visualizer-wrapper">
-					<canvas id="waveform"></canvas>
+			<!-- Recordings -->
+			<div class="card" style="margin-top: 0.5rem;">
+				<div class="recordings-title">Recordings</div>
+				<div id="recordings-list" class="recordings-list">
+					<div class="empty-state">No recordings yet. Start the mic and hit Record.</div>
 				</div>
 			</div>
 
@@ -515,29 +534,10 @@
 				</div>
 			</div>
 
-			<!-- Controls -->
+			<!-- Waveform visualizer -->
 			<div class="card">
-				<div class="controls">
-					<button id="btn-start" class="btn btn-primary">
-						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 0 0 6-6v-1.5m-6 7.5a6 6 0 0 1-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 0 1-3-3V4.5a3 3 0 1 1 6 0v8.25a3 3 0 0 1-3 3Z" /></svg>
-						Start Test
-					</button>
-					<button id="btn-stop" class="btn btn-danger" disabled>
-						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" d="M5.25 7.5A2.25 2.25 0 0 1 7.5 5.25h9a2.25 2.25 0 0 1 2.25 2.25v9a2.25 2.25 0 0 1-2.25 2.25h-9a2.25 2.25 0 0 1-2.25-2.25v-9Z" /></svg>
-						Stop
-					</button>
-					<button id="btn-record" class="btn btn-secondary" disabled>
-						<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.8"/></svg>
-						Record
-					</button>
-				</div>
-			</div>
-
-			<!-- Recordings -->
-			<div class="card">
-				<div class="recordings-title">Recordings</div>
-				<div id="recordings-list" class="recordings-list">
-					<div class="empty-state">No recordings yet. Start the mic and hit Record.</div>
+				<div class="visualizer-wrapper">
+					<canvas id="waveform"></canvas>
 				</div>
 			</div>
 		</div>
@@ -803,7 +803,7 @@
 				}
 				isRecording = false;
 				btnRecord.innerHTML = `
-					<svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor"><circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.8"/></svg>
+					<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8" fill="currentColor" opacity="0.8"/></svg>
 					Record`;
 				btnRecord.classList.remove('btn-danger');
 				btnRecord.classList.add('btn-secondary');

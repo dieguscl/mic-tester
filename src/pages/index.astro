@@ -49,6 +49,7 @@
 
 			header {
 				text-align: center;
+				margin-top: 2rem;
 				margin-bottom: 2.5rem;
 			}
 
@@ -230,11 +231,6 @@
 				font-family: inherit;
 			}
 
-			.btn svg {
-				width: 18px;
-				height: 18px;
-				flex-shrink: 0;
-			}
 
 			.btn-primary {
 				background: var(--accent);
@@ -417,6 +413,14 @@
 			}
 		</style>
 		<style is:global>
+			.btn svg {
+				width: 18px;
+				height: 18px;
+				min-width: 18px;
+				min-height: 18px;
+				flex-shrink: 0;
+			}
+
 			.btn-icon {
 				display: inline-flex;
 				align-items: center;
